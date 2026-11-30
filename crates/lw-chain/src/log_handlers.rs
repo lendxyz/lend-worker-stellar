@@ -57,24 +57,20 @@ pub fn decode_event(raw: &RawSorobanEvent) -> eyre::Result<ContractEvent> {
                 "amount_raised_euro",
             )?)?,
         }),
-        "funding_withdrawn" => Ok(ContractEvent::FundingWithdrawn {
-            operation_id: as_u32(tg(1)?)?,
-            usdc_amount: as_i128(map_field(
-                as_map(&raw.value)?,
-                "usdc_amount",
-            )?)?,
-        }),
-        "predeposits_open" => Ok(ContractEvent::OpPredepositsOpen {
-            operation_id: as_u32(tg(1)?)?,
-        }),
-        "predeposits_closed" => Ok(ContractEvent::OpPredepositsClosed {
-            operation_id: as_u32(tg(1)?)?,
-        }),
+        "funding_withdrawn" => {
+            let m = as_map(&raw.value)?;
+            Ok(ContractEvent::FundingWithdrawn {
+                operation_id: as_u32(tg(1)?)?,
+                usdc_amount: as_i128(map_field(m, "usdc_amount")?)?,
+                eurc_amount: as_i128(map_field(m, "eurc_amount")?)?,
+            })
+        }
         "invested" => {
             let m = as_map(&raw.value)?;
             Ok(ContractEvent::Invested {
                 investor: as_address(tg(1)?)?,
                 operation_id: as_u32(tg(2)?)?,
+                asset: as_address(tg(3)?)?,
                 usdc_amount: as_i128(map_field(m, "usdc_amount")?)?,
                 shares_bought: as_i128(map_field(m, "shares_bought")?)?,
             })
@@ -88,17 +84,16 @@ pub fn decode_event(raw: &RawSorobanEvent) -> eyre::Result<ContractEvent> {
                 "shares_bought",
             )?)?,
         }),
-        "claimed_op_token" => Ok(ContractEvent::ClaimedTokens {
-            investor: as_address(tg(1)?)?,
-            operation_id: as_u32(tg(2)?)?,
-            amount: as_i128(map_field(as_map(&raw.value)?, "amount")?)?,
-        }),
+        // `fiat_refund` emits `refunded` (zero USDC/EURC) next to
+        // `refunded_fiat`; only the former is indexed, so a fiat refund is
+        // counted once.
         "refunded" => {
             let m = as_map(&raw.value)?;
             Ok(ContractEvent::Refunded {
                 investor: as_address(tg(1)?)?,
                 operation_id: as_u32(tg(2)?)?,
                 usdc_amount: as_i128(map_field(m, "usdc_amount")?)?,
+                eurc_amount: as_i128(map_field(m, "eurc_amount")?)?,
                 shares_refunded: as_i128(map_field(m, "shares_refunded")?)?,
             })
         }

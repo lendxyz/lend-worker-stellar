@@ -29,16 +29,15 @@ pub enum ContractEvent {
     FundingWithdrawn {
         operation_id: u32,
         usdc_amount: i128,
-    },
-    OpPredepositsOpen {
-        operation_id: u32,
-    },
-    OpPredepositsClosed {
-        operation_id: u32,
+        eurc_amount: i128,
     },
     Invested {
         investor: String,
         operation_id: u32,
+        /// Token paid with: USDC (`invest`), EURC (`invest_eur`), or the
+        /// zero contract id (`fiat_invest`).
+        asset: String,
+        /// USD value in USDC base units, whatever `asset` was paid.
         usdc_amount: i128,
         shares_bought: i128,
     },
@@ -48,15 +47,11 @@ pub enum ContractEvent {
         operation_id: u32,
         shares_bought: i128,
     },
-    ClaimedTokens {
-        investor: String,
-        operation_id: u32,
-        amount: i128,
-    },
     Refunded {
         investor: String,
         operation_id: u32,
         usdc_amount: i128,
+        eurc_amount: i128,
         shares_refunded: i128,
     },
     OpLendTransfered {

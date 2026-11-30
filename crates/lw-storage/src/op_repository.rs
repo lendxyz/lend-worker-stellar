@@ -120,7 +120,7 @@ impl OperationStore for PgOperationStore {
             "SELECT factory_op_id
             FROM operations
             WHERE factory_op_id IS NOT NULL
-            AND funding_status IN ('open', 'predeposit')
+            AND funding_status = 'open'
             AND published = true",
         )
         .fetch_all(self.db.pool())
@@ -134,7 +134,7 @@ impl OperationStore for PgOperationStore {
             "SELECT factory_op_id
             FROM operations
             WHERE factory_op_id IS NOT NULL
-            AND funding_status IN ('open', 'predeposit', 'upcoming')
+            AND funding_status IN ('open', 'upcoming')
             AND published = true",
         )
         .fetch_all(self.db.pool())

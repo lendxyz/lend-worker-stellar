@@ -131,27 +131,10 @@ golden!(
     factory_contract(),
     raw_event(
         vec![sym("funding_withdrawn"), u32v(FOP as u32)],
-        data_map(&[("usdc_amount", i128v(500_000_000))]),
-        FACTORY
-    )
-);
-
-golden!(
-    predeposits_open,
-    factory_contract(),
-    raw_event(
-        vec![sym("predeposits_open"), u32v(FOP as u32)],
-        data_map(&[]),
-        FACTORY
-    )
-);
-
-golden!(
-    predeposits_closed,
-    factory_contract(),
-    raw_event(
-        vec![sym("predeposits_closed"), u32v(FOP as u32)],
-        data_map(&[]),
+        data_map(&[
+            ("usdc_amount", i128v(500_000_000)),
+            ("eurc_amount", i128v(250_000_000))
+        ]),
         FACTORY
     )
 );
@@ -160,7 +143,12 @@ golden!(
     invested,
     factory_contract(),
     raw_event(
-        vec![sym("invested"), addr(ACCOUNT_A), u32v(FOP as u32)],
+        vec![
+            sym("invested"),
+            addr(ACCOUNT_A),
+            u32v(FOP as u32),
+            addr(EURC)
+        ],
         data_map(&[
             ("usdc_amount", i128v(1_000)),
             ("shares_bought", i128v(50))
@@ -185,22 +173,13 @@ golden!(
 );
 
 golden!(
-    claimed_op_token,
-    factory_contract(),
-    raw_event(
-        vec![sym("claimed_op_token"), addr(ACCOUNT_A), u32v(FOP as u32)],
-        data_map(&[("amount", i128v(50))]),
-        FACTORY
-    )
-);
-
-golden!(
     refunded,
     factory_contract(),
     raw_event(
         vec![sym("refunded"), addr(ACCOUNT_A), u32v(FOP as u32)],
         data_map(&[
             ("usdc_amount", i128v(1_000)),
+            ("eurc_amount", i128v(2_000)),
             ("shares_refunded", i128v(50))
         ]),
         FACTORY
@@ -244,17 +223,23 @@ golden!(
     )
 );
 
-/// A deferred/unindexed event (`Gifted`) decodes to nothing.
+/// `fiat_refund` emits `refunded_fiat` next to a `refunded` that already
+/// carries the burned shares; the former must not produce a second activity.
 #[tokio::test]
-async fn gifted_is_unindexed() {
+async fn refunded_fiat_is_unindexed() {
     let raw = raw_event(
-        vec![sym("gifted"), addr(ACCOUNT_A), u32v(FOP as u32)],
-        data_map(&[("usdc_amount", i128v(1)), ("shares_bought", i128v(1))]),
+        vec![
+            sym("refunded_fiat"),
+            addr(ACCOUNT_A),
+            addr(ACCOUNT_B),
+            u32v(FOP as u32),
+        ],
+        data_map(&[("shares_refunded", i128v(50))]),
         FACTORY,
     );
     let out = run(&factory_contract(), &raw).await;
     assert!(
         out.is_none(),
-        "Gifted must not produce activities, got {out:?}"
+        "RefundedFiat must not produce activities, got {out:?}"
     );
 }

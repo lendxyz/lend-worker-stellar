@@ -12,6 +12,7 @@ expression: out
     "user_address": "GBZXN7PIRZGNMHGA7MUUUF4GWPY5AYPV6LY4UV2GL6VJGIQRXFDNMADI",
     "block_number": 12345,
     "data": {
+      "eurc_amount": "200",
       "shares_refunded": "50",
       "tx_hash": "deadbeef#0",
       "usdc_amount": "100"

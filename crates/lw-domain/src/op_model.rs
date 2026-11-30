@@ -14,7 +14,6 @@ pub enum FundingStatus {
     Open,
     Finished,
     Paused,
-    Predeposit,
     Upcoming,
     Canceled,
     Redemption,

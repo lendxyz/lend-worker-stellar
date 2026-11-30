@@ -36,6 +36,9 @@ pub const ACCOUNT_A: &str =
     "GBZXN7PIRZGNMHGA7MUUUF4GWPY5AYPV6LY4UV2GL6VJGIQRXFDNMADI";
 pub const ACCOUNT_B: &str =
     "GADQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOZPI";
+/// Testnet mock EURC: the `asset` topic of an `invest_eur` `invested` event.
+pub const EURC: &str =
+    "CD5WKCHYPZBK5RHQR7XIBKKAYGP34YSYROJIDG2EOUNGHMW7LRAKTGCX";
 
 /// A fixed ledger close time so golden snapshots are deterministic.
 pub fn fixed_ts() -> DateTime<Utc> {

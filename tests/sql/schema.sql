@@ -27,7 +27,7 @@ DROP TYPE IF EXISTS operation_category CASCADE;
 DROP TYPE IF EXISTS payout_interval CASCADE;
 
 CREATE TYPE funding_status AS ENUM (
-  'open', 'finished', 'predeposit', 'paused', 'upcoming', 'canceled'
+  'open', 'finished', 'paused', 'upcoming', 'canceled'
 );
 
 CREATE TYPE payout_interval AS ENUM (
@@ -41,9 +41,8 @@ CREATE TYPE operation_category AS ENUM (
 
 CREATE TYPE activity_event_type AS ENUM (
     'invested', 'refunded', 'invested_fiat', 'claimed_rewards',
-    'claimed_op_token', 'rewards_distributed', 'op_lend_bridged',
-    'op_lend_peer_added', 'op_paused', 'op_resumed', 'op_predeposits_open',
-    'op_predeposits_closed', 'op_created', 'op_started', 'op_canceled',
+    'rewards_distributed', 'op_lend_bridged', 'op_lend_peer_added',
+    'op_paused', 'op_resumed', 'op_created', 'op_started', 'op_canceled',
     'op_finished', 'order_filled', 'order_cancelled', 'op_lend_transfered',
     'funding_withdrawn'
 );
